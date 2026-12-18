@@ -7,6 +7,6 @@ seaborn
 fpdf
 nbformat
 langchain
-langchain-google-genai
+langchain-groq
 langchain-experimental
 tabulate

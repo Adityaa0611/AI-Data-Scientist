@@ -141,9 +141,6 @@ if uploaded_file is not None:
         st.subheader("💬 Chat with your Dataset")
         st.write("Ask questions like: 'What is the average value of the target column?' or 'Which category appears most often?'")
         
-        # Secure text input for the user's Gemini API Key
-        api_key = st.text_input("Enter your Gemini API Key to enable chat:", type="password")
-        
         # Initialize memory for the chat interface
         if "chat_history" not in st.session_state:
             st.session_state.chat_history = []
@@ -157,8 +154,8 @@ if uploaded_file is not None:
         user_question = st.chat_input("Ask a question about the cleaned data...")
         
         if user_question:
-            if not api_key:
-                st.warning("Please enter your Gemini API Key first.")
+            if not os.getenv("GROQ_API_KEY"):
+                st.error("Server configuration error: GROQ_API_KEY is not configured. Please contact the administrator.")
             else:
                 # 1. Save and display the user's question immediately
                 st.session_state.chat_history.append({"role": "user", "content": user_question})
@@ -169,7 +166,7 @@ if uploaded_file is not None:
                 with st.chat_message("assistant"):
                     with st.spinner("AI is inspecting the spreadsheet..."):
                         # Pass the cleaned data to the agent
-                        answer = ask_dataset_question(st.session_state.cleaned_df, user_question, api_key)
+                        answer = ask_dataset_question(st.session_state.cleaned_df, user_question)
                         st.write(answer)
                         # Save the AI's response to memory
                         st.session_state.chat_history.append({"role": "assistant", "content": answer})

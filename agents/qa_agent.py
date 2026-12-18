@@ -1,26 +1,34 @@
-from langchain_google_genai import ChatGoogleGenerativeAI
+import os
+from langchain_groq import ChatGroq
 from langchain_experimental.agents import create_pandas_dataframe_agent
 
-def ask_dataset_question(df, question, api_key):
+DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
+
+
+def ask_dataset_question(df, question):
     """
-    This is the Q&A Agent. It connects to the Gemini API, inspects the 
-    cleaned dataframe, and answers natural language questions about it.
+    Q&A Agent that connects to the Groq API using server-side environment
+    variables, inspects the cleaned dataframe, and answers natural language
+    questions about it.
     """
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        return "Server configuration error: GROQ_API_KEY environment variable is not set."
+
+    model_name = os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL)
+
     try:
-        # Initialize the AI Model (Gemini 1.5 Flash is very fast for data queries)
-        llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key=api_key)
-        
-        # Give the AI access to the specific dataset uploaded by the user
+        llm = ChatGroq(model=model_name, groq_api_key=api_key)
+
         agent = create_pandas_dataframe_agent(
-            llm, 
-            df, 
+            llm,
+            df,
             verbose=True,
-            allow_dangerous_code=True # Required by LangChain to run Python code locally
+            allow_dangerous_code=True,  # Required by LangChain to run Python code locally
         )
-        
-        # Pass the user's question to the agent and return the answer string
+
         response = agent.invoke(question)
         return response["output"]
-        
+
     except Exception as e:
         return f"Sorry, I encountered an error: {str(e)}"
